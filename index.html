@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Fellowship Workout Times</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .timezone-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .utc-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .day-section {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+        }
+        .day-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        .hours-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+        .hour-checkbox {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            font-size: 12px;
+            background: white;
+        }
+        .hour-checkbox:hover {
+            background: #f5f5f5;
+            border-color: #667eea;
+        }
+        .hour-checkbox input[type="checkbox"] {
+            display: none;
+        }
+        .hour-checkbox.checked {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .toggle-day {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+        .toggle-day:hover {
+            border-color: #667eea;
+            background: #f5f5f5;
+        }
+        .toggle-day input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+        }
+        .toggle-day.checked {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .hours-grid.hidden {
+            display: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+        }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .section-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💪 Fitness Fellowship Workout Times</h1>
+        <form id="form">
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="timezone">
+                    <span class="timezone-label">Your Timezone <span class="utc-badge">UTC</span></span>
+                </label>
+                <select id="timezone" name="timezone" required>
+                    <option value="">-- Select your timezone --</option>
+                    <option value="Europe/Berlin">Europe/Berlin (UTC+1/+2)</option>
+                    <option value="Europe/London">Europe/London (UTC+0/+1)</option>
+                    <option value="Europe/Paris">Europe/Paris (UTC+1/+2)</option>
+                    <option value="Europe/Amsterdam">Europe/Amsterdam (UTC+1/+2)</option>
+                    <option value="Europe/Madrid">Europe/Madrid (UTC+1/+2)</option>
+                    <option value="America/New_York">America/New_York (UTC-5/-4)</option>
+                    <option value="America/Chicago">America/Chicago (UTC-6/-5)</option>
+                    <option value="America/Denver">America/Denver (UTC-7/-6)</option>
+                    <option value="America/Los_Angeles">America/Los_Angeles (UTC-8/-7)</option>
+                    <option value="America/Anchorage">America/Anchorage (UTC-9/-8)</option>
+                    <option value="Pacific/Honolulu">Pacific/Honolulu (UTC-10)</option>
+                    <option value="Asia/Tokyo">Asia/Tokyo (UTC+9)</option>
+                    <option value="Asia/Shanghai">Asia/Shanghai (UTC+8)</option>
+                    <option value="Asia/Hong_Kong">Asia/Hong_Kong (UTC+8)</option>
+                    <option value="Asia/Singapore">Asia/Singapore (UTC+8)</option>
+                    <option value="Asia/Bangkok">Asia/Bangkok (UTC+7)</option>
+                    <option value="Asia/Dubai">Asia/Dubai (UTC+4)</option>
+                    <option value="Asia/Kolkata">Asia/Kolkata (UTC+5:30)</option>
+                    <option value="Australia/Sydney">Australia/Sydney (UTC+10/+11)</option>
+                    <option value="Australia/Melbourne">Australia/Melbourne (UTC+10/+11)</option>
+                    <option value="Pacific/Auckland">Pacific/Auckland (UTC+12/+13)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <div class="section-title">📅 Select your available workout times for each day</div>
+                
+                <!-- Monday -->
+                <div class="day-section">
+                    <label class="toggle-day">
+                        <input type="checkbox" class="day-toggle" data-day="monday">
+                        <span>📍 Monday</span>
+                    </label>
+                    <div class="hours-grid hidden" id="hours-monday">
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="00:00"><label style="cursor: pointer; margin: 0;">00:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="01:00"><label style="cursor: pointer; margin: 0;">01:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="02:00"><label style="cursor: pointer; margin: 0;">02:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="03:00"><label style="cursor: pointer; margin: 0;">03:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="04:00"><label style="cursor: pointer; margin: 0;">04:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="05:00"><label style="cursor: pointer; margin: 0;">05:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="06:00"><label style="cursor: pointer; margin: 0;">06:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="07:00"><label style="cursor: pointer; margin: 0;">07:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="08:00"><label style="cursor: pointer; margin: 0;">08:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="09:00"><label style="cursor: pointer; margin: 0;">09:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="10:00"><label style="cursor: pointer; margin: 0;">10:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="11:00"><label style="cursor: pointer; margin: 0;">11:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="12:00"><label style="cursor: pointer; margin: 0;">12:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="13:00"><label style="cursor: pointer; margin: 0;">13:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="14:00"><label style="cursor: pointer; margin: 0;">14:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="15:00"><label style="cursor: pointer; margin: 0;">15:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="16:00"><label style="cursor: pointer; margin: 0;">16:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="17:00"><label style="cursor: pointer; margin: 0;">17:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="18:00"><label style="cursor: pointer; margin: 0;">18:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="19:00"><label style="cursor: pointer; margin: 0;">19:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="20:00"><label style="cursor: pointer; margin: 0;">20:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="21:00"><label style="cursor: pointer; margin: 0;">21:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="22:00"><label style="cursor: pointer; margin: 0;">22:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="monday_hours" value="23:00"><label style="cursor: pointer; margin: 0;">23:00</label></div>
+                    </div>
+                </div>
+
+                <!-- Tuesday -->
+                <div class="day-section">
+                    <label class="toggle-day">
+                        <input type="checkbox" class="day-toggle" data-day="tuesday">
+                        <span>🌟 Tuesday</span>
+                    </label>
+                    <div class="hours-grid hidden" id="hours-tuesday">
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="00:00"><label style="cursor: pointer; margin: 0;">00:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="01:00"><label style="cursor: pointer; margin: 0;">01:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="02:00"><label style="cursor: pointer; margin: 0;">02:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="03:00"><label style="cursor: pointer; margin: 0;">03:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="04:00"><label style="cursor: pointer; margin: 0;">04:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="05:00"><label style="cursor: pointer; margin: 0;">05:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="06:00"><label style="cursor: pointer; margin: 0;">06:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="07:00"><label style="cursor: pointer; margin: 0;">07:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="08:00"><label style="cursor: pointer; margin: 0;">08:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="09:00"><label style="cursor: pointer; margin: 0;">09:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="10:00"><label style="cursor: pointer; margin: 0;">10:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="11:00"><label style="cursor: pointer; margin: 0;">11:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="12:00"><label style="cursor: pointer; margin: 0;">12:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="13:00"><label style="cursor: pointer; margin: 0;">13:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="14:00"><label style="cursor: pointer; margin: 0;">14:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="15:00"><label style="cursor: pointer; margin: 0;">15:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="16:00"><label style="cursor: pointer; margin: 0;">16:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="17:00"><label style="cursor: pointer; margin: 0;">17:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="18:00"><label style="cursor: pointer; margin: 0;">18:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="19:00"><label style="cursor: pointer; margin: 0;">19:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="20:00"><label style="cursor: pointer; margin: 0;">20:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="21:00"><label style="cursor: pointer; margin: 0;">21:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="22:00"><label style="cursor: pointer; margin: 0;">22:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="tuesday_hours" value="23:00"><label style="cursor: pointer; margin: 0;">23:00</label></div>
+                    </div>
+                </div>
+
+                <!-- Wednesday -->
+                <div class="day-section">
+                    <label class="toggle-day">
+                        <input type="checkbox" class="day-toggle" data-day="wednesday">
+                        <span>⏰ Wednesday</span>
+                    </label>
+                    <div class="hours-grid hidden" id="hours-wednesday">
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="00:00"><label style="cursor: pointer; margin: 0;">00:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="01:00"><label style="cursor: pointer; margin: 0;">01:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="02:00"><label style="cursor: pointer; margin: 0;">02:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="03:00"><label style="cursor: pointer; margin: 0;">03:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="04:00"><label style="cursor: pointer; margin: 0;">04:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="05:00"><label style="cursor: pointer; margin: 0;">05:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="06:00"><label style="cursor: pointer; margin: 0;">06:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="07:00"><label style="cursor: pointer; margin: 0;">07:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="08:00"><label style="cursor: pointer; margin: 0;">08:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="09:00"><label style="cursor: pointer; margin: 0;">09:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="10:00"><label style="cursor: pointer; margin: 0;">10:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="11:00"><label style="cursor: pointer; margin: 0;">11:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="12:00"><label style="cursor: pointer; margin: 0;">12:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="13:00"><label style="cursor: pointer; margin: 0;">13:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="14:00"><label style="cursor: pointer; margin: 0;">14:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="15:00"><label style="cursor: pointer; margin: 0;">15:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="16:00"><label style="cursor: pointer; margin: 0;">16:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="17:00"><label style="cursor: pointer; margin: 0;">17:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="18:00"><label style="cursor: pointer; margin: 0;">18:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="19:00"><label style="cursor: pointer; margin: 0;">19:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="20:00"><label style="cursor: pointer; margin: 0;">20:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="21:00"><label style="cursor: pointer; margin: 0;">21:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="22:00"><label style="cursor: pointer; margin: 0;">22:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="wednesday_hours" value="23:00"><label style="cursor: pointer; margin: 0;">23:00</label></div>
+                    </div>
+                </div>
+
+                <!-- Thursday -->
+                <div class="day-section">
+                    <label class="toggle-day">
+                        <input type="checkbox" class="day-toggle" data-day="thursday">
+                        <span>🎯 Thursday</span>
+                    </label>
+                    <div class="hours-grid hidden" id="hours-thursday">
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="00:00"><label style="cursor: pointer; margin: 0;">00:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="01:00"><label style="cursor: pointer; margin: 0;">01:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="02:00"><label style="cursor: pointer; margin: 0;">02:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="03:00"><label style="cursor: pointer; margin: 0;">03:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="04:00"><label style="cursor: pointer; margin: 0;">04:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="05:00"><label style="cursor: pointer; margin: 0;">05:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="06:00"><label style="cursor: pointer; margin: 0;">06:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="07:00"><label style="cursor: pointer; margin: 0;">07:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="08:00"><label style="cursor: pointer; margin: 0;">08:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="09:00"><label style="cursor: pointer; margin: 0;">09:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="10:00"><label style="cursor: pointer; margin: 0;">10:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="11:00"><label style="cursor: pointer; margin: 0;">11:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="12:00"><label style="cursor: pointer; margin: 0;">12:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="13:00"><label style="cursor: pointer; margin: 0;">13:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="14:00"><label style="cursor: pointer; margin: 0;">14:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="15:00"><label style="cursor: pointer; margin: 0;">15:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="16:00"><label style="cursor: pointer; margin: 0;">16:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="17:00"><label style="cursor: pointer; margin: 0;">17:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="18:00"><label style="cursor: pointer; margin: 0;">18:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="19:00"><label style="cursor: pointer; margin: 0;">19:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="20:00"><label style="cursor: pointer; margin: 0;">20:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="21:00"><label style="cursor: pointer; margin: 0;">21:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="22:00"><label style="cursor: pointer; margin: 0;">22:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="thursday_hours" value="23:00"><label style="cursor: pointer; margin: 0;">23:00</label></div>
+                    </div>
+                </div>
+
+                <!-- Friday -->
+                <div class="day-section">
+                    <label class="toggle-day">
+                        <input type="checkbox" class="day-toggle" data-day="friday">
+                        <span>🎉 Friday</span>
+                    </label>
+                    <div class="hours-grid hidden" id="hours-friday">
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="00:00"><label style="cursor: pointer; margin: 0;">00:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="01:00"><label style="cursor: pointer; margin: 0;">01:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="02:00"><label style="cursor: pointer; margin: 0;">02:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="03:00"><label style="cursor: pointer; margin: 0;">03:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="04:00"><label style="cursor: pointer; margin: 0;">04:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="05:00"><label style="cursor: pointer; margin: 0;">05:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="06:00"><label style="cursor: pointer; margin: 0;">06:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="07:00"><label style="cursor: pointer; margin: 0;">07:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="08:00"><label style="cursor: pointer; margin: 0;">08:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="09:00"><label style="cursor: pointer; margin: 0;">09:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="10:00"><label style="cursor: pointer; margin: 0;">10:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="11:00"><label style="cursor: pointer; margin: 0;">11:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="12:00"><label style="cursor: pointer; margin: 0;">12:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="13:00"><label style="cursor: pointer; margin: 0;">13:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="14:00"><label style="cursor: pointer; margin: 0;">14:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="15:00"><label style="cursor: pointer; margin: 0;">15:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="16:00"><label style="cursor: pointer; margin: 0;">16:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="17:00"><label style="cursor: pointer; margin: 0;">17:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="18:00"><label style="cursor: pointer; margin: 0;">18:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="19:00"><label style="cursor: pointer; margin: 0;">19:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="20:00"><label style="cursor: pointer; margin: 0;">20:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="21:00"><label style="cursor: pointer; margin: 0;">21:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="22:00"><label style="cursor: pointer; margin: 0;">22:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="friday_hours" value="23:00"><label style="cursor: pointer; margin: 0;">23:00</label></div>
+                    </div>
+                </div>
+
+                <!-- Saturday -->
+                <div class="day-section">
+                    <label class="toggle-day">
+                        <input type="checkbox" class="day-toggle" data-day="saturday">
+                        <span>🎪 Saturday</span>
+                    </label>
+                    <div class="hours-grid hidden" id="hours-saturday">
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="00:00"><label style="cursor: pointer; margin: 0;">00:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="01:00"><label style="cursor: pointer; margin: 0;">01:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="02:00"><label style="cursor: pointer; margin: 0;">02:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="03:00"><label style="cursor: pointer; margin: 0;">03:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="04:00"><label style="cursor: pointer; margin: 0;">04:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="05:00"><label style="cursor: pointer; margin: 0;">05:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="06:00"><label style="cursor: pointer; margin: 0;">06:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="07:00"><label style="cursor: pointer; margin: 0;">07:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="08:00"><label style="cursor: pointer; margin: 0;">08:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="09:00"><label style="cursor: pointer; margin: 0;">09:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="10:00"><label style="cursor: pointer; margin: 0;">10:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="11:00"><label style="cursor: pointer; margin: 0;">11:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="12:00"><label style="cursor: pointer; margin: 0;">12:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="13:00"><label style="cursor: pointer; margin: 0;">13:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="14:00"><label style="cursor: pointer; margin: 0;">14:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="15:00"><label style="cursor: pointer; margin: 0;">15:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="16:00"><label style="cursor: pointer; margin: 0;">16:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="17:00"><label style="cursor: pointer; margin: 0;">17:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="18:00"><label style="cursor: pointer; margin: 0;">18:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="19:00"><label style="cursor: pointer; margin: 0;">19:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="20:00"><label style="cursor: pointer; margin: 0;">20:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="21:00"><label style="cursor: pointer; margin: 0;">21:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="22:00"><label style="cursor: pointer; margin: 0;">22:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="saturday_hours" value="23:00"><label style="cursor: pointer; margin: 0;">23:00</label></div>
+                    </div>
+                </div>
+
+                <!-- Sunday -->
+                <div class="day-section">
+                    <label class="toggle-day">
+                        <input type="checkbox" class="day-toggle" data-day="sunday">
+                        <span>☀️ Sunday</span>
+                    </label>
+                    <div class="hours-grid hidden" id="hours-sunday">
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="00:00"><label style="cursor: pointer; margin: 0;">00:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="01:00"><label style="cursor: pointer; margin: 0;">01:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="02:00"><label style="cursor: pointer; margin: 0;">02:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="03:00"><label style="cursor: pointer; margin: 0;">03:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="04:00"><label style="cursor: pointer; margin: 0;">04:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="05:00"><label style="cursor: pointer; margin: 0;">05:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="06:00"><label style="cursor: pointer; margin: 0;">06:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="07:00"><label style="cursor: pointer; margin: 0;">07:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="08:00"><label style="cursor: pointer; margin: 0;">08:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="09:00"><label style="cursor: pointer; margin: 0;">09:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="10:00"><label style="cursor: pointer; margin: 0;">10:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="11:00"><label style="cursor: pointer; margin: 0;">11:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="12:00"><label style="cursor: pointer; margin: 0;">12:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="13:00"><label style="cursor: pointer; margin: 0;">13:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="14:00"><label style="cursor: pointer; margin: 0;">14:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="15:00"><label style="cursor: pointer; margin: 0;">15:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="16:00"><label style="cursor: pointer; margin: 0;">16:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="17:00"><label style="cursor: pointer; margin: 0;">17:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="18:00"><label style="cursor: pointer; margin: 0;">18:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="19:00"><label style="cursor: pointer; margin: 0;">19:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="20:00"><label style="cursor: pointer; margin: 0;">20:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="21:00"><label style="cursor: pointer; margin: 0;">21:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="22:00"><label style="cursor: pointer; margin: 0;">22:00</label></div>
+                        <div class="hour-checkbox"><input type="checkbox" name="sunday_hours" value="23:00"><label style="cursor: pointer; margin: 0;">23:00</label></div>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit">Register</button>
+        </form>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #667eea;">Saving...</p>
+        </div>
+        
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        const DEPLOYMENT_URL = "https://script.google.com/macros/s/AKfycbzxWJ66S_Ydd7ZpH80bfjPoPl-WgUH5jYl3J48OccIRzJqSGgXMlaEw98U81ovYoE62/exec";
+        
+        document.querySelectorAll('.day-toggle').forEach(toggle => {
+            toggle.addEventListener('change', (e) => {
+                const day = e.target.dataset.day;
+                const hoursGrid = document.getElementById(`hours-${day}`);
+                const toggleLabel = e.target.closest('.toggle-day');
+                hoursGrid.classList.toggle('hidden');
+                toggleLabel.classList.toggle('checked');
+            });
+        });
+
+        document.querySelectorAll('.hour-checkbox').forEach(container => {
+            container.addEventListener('click', (e) => {
+                const checkbox = container.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+                container.classList.toggle('checked');
+            });
+        });
+        
+        document.getElementById('form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const form = document.getElementById('form');
+            const loading = document.getElementById('loading');
+            const message = document.getElementById('message');
+            
+            const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+            const schedule = {};
+            let hasAnyHours = false;
+            
+            days.forEach(day => {
+                const availableHours = Array.from(document.querySelectorAll(`input[name="${day}_hours"]:checked`))
+                    .map(input => input.value);
+                if (availableHours.length > 0) {
+                    schedule[day] = availableHours.join(', ');
+                    hasAnyHours = true;
+                }
+            });
+
+            if (!hasAnyHours) {
+                message.className = 'message error';
+                message.textContent = '❌ Please select at least one hour for any day!';
+                message.style.display = 'block';
+                return;
+            }
+            
+            const data = {
+                name: document.getElementById('name').value,
+                timezone: document.getElementById('timezone').value,
+                schedule: JSON.stringify(schedule)
+            };
+            
+            form.style.display = 'none';
+            loading.style.display = 'block';
+            message.style.display = 'none';
+            
+            try {
+                const response = await fetch(DEPLOYMENT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                loading.style.display = 'none';
+                message.className = 'message success';
+                message.textContent = '✅ Registration successful! Your data has been saved.';
+                message.style.display = 'block';
+                
+                setTimeout(() => {
+                    form.reset();
+                    document.querySelectorAll('.toggle-day, .hour-checkbox').forEach(opt => opt.classList.remove('checked'));
+                    document.querySelectorAll('.hours-grid').forEach(grid => grid.classList.add('hidden'));
+                    form.style.display = 'block';
+                }, 2000);
+                
+            } catch (error) {
+                loading.style.display = 'none';
+                message.className = 'message error';
+                message.textContent = '❌ Error saving data. Please try again later.';
+                message.style.display = 'block';
+                form.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
